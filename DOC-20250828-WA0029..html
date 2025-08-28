@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+  <title>STATS</title>
+   <!-- Import Fantasy Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Caesar+Dressing&family=MedievalSharp&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'MedievalSharp', cursive; /* Default font */    
+      background: linear-gradient(to bottom, #0f2027, #203a43, #2c5364);
+      color: #333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+.container {
+  background: rgba(255, 255, 255, 0.07); /* more transparent */
+  padding: 20px;
+  border-radius: 20px;
+  width: 350px;
+
+  backdrop-filter: blur(20px);            /* stronger blur */
+  -webkit-backdrop-filter: blur(20px);
+
+  border: 1px solid rgba(255, 255, 255, 0.25); /* frosted border */
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);   /* deeper glow */
+  color: white;
+}
+
+.stat {
+  margin: 15px 0;
+  padding: 15px;
+  background: rgba(255, 255, 255, 0.08); /* transparent card */
+  border-radius: 15px;
+
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5); /* subtle glow */
+}
+      h2 {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+    .stat {
+      margin: 15px 0;
+      padding: 10px;
+      background:background: linear-gradient(to bottom, #1a0033, #0d001a, #000000);
+      border-radius: 10px;
+    }
+    .stat h3 {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+    .value {
+      font-size: 22px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    .buttons button {
+      margin: 3px;
+      padding: 6px 10px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .light { background: #e0e6f60;
+color: #2c3e50;
+rgba(224, 230, 246, 0.8); }
+    .medium { background:#3DB8A4;
+color: #fff;
+ rgba(71, 209, 183, 0.7); }
+    .heavy { background: #a26bfa;
+color: #fff;
+rgba(162, 107, 250, 0.8); }
+ </style>
+</head>
+<body>
+  <div class="container">
+    <h2>STATS</h2>
+    <div id="stats"></div>
+  </div>
+
+  <script>
+    const stats = ["Strength", "Intelligence", "Discipline", "Combat Powers"];
+    const increments = { light: 0.2, medium: 0.4, heavy: 0.6 };
+    const maxStat = 999;
+    const penalty = -0.4;
+    const penaltyDelay = 36 * 60 * 60 * 1000; // 36 hours in ms
+
+    let data = JSON.parse(localStorage.getItem("lifeStats")) || {};
+
+    // Initialize stats if empty
+    stats.forEach(stat => {
+      if (!data[stat]) {
+        data[stat] = { value: 0, lastUpdate: Date.now() };
+      }
+    });
+
+    function renderStats() {
+      const container = document.getElementById("stats");
+      container.innerHTML = "";
+      stats.forEach(stat => {
+        applyPenalty(stat);
+        const statDiv = document.createElement("div");
+        statDiv.className = "stat";
+
+        statDiv.innerHTML = `
+          <h3>${stat}</h3>
+          <div class="value">${data[stat].value.toFixed(1)}</div>
+          <div class="buttons">
+            <button class="light" onclick="updateStat('${stat}', 'light')">Light</button>
+            <button class="medium" onclick="updateStat('${stat}', 'medium')">Medium</button>
+            <button class="heavy" onclick="updateStat('${stat}', 'heavy')">Heavy</button>
+          </div>
+        `;
+        container.appendChild(statDiv);
+      });
+      saveData();
+    }
+
+    function updateStat(stat, type) {
+      data[stat].value = Math.min(maxStat, data[stat].value + increments[type]);
+      data[stat].lastUpdate = Date.now();
+      renderStats();
+    }
+
+    function applyPenalty(stat) {
+      const now = Date.now();
+      if (now - data[stat].lastUpdate > penaltyDelay) {
+        data[stat].value = Math.max(0, data[stat].value + penalty);
+        data[stat].lastUpdate = now; 
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem("lifeStats", JSON.stringify(data));
+    }
+
+    renderStats();
+    setInterval(renderStats, 60000); // check penalties every 1 min
+  </script>
+</body>
+</html>
